@@ -55,7 +55,6 @@ public class ControladorUsuario extends HttpServlet {
                 break;
 
             case "guardarvehiculo":
-                // Construir objeto Vehiculo desde los parámetros del formulario
                 Vehiculo v = new Vehiculo();
                 v.setMarca(request.getParameter("marca"));
                 v.setLinea(request.getParameter("linea"));
@@ -70,7 +69,9 @@ public class ControladorUsuario extends HttpServlet {
                 } else {
                     request.setAttribute("error", "Error al registrar el vehículo.");
                 }
-                acceso = menuUsuario; // 👈 después de guardar, regresa al menú
+                
+                request.setAttribute("listaVehiculos", vehiculoDAO.listar());
+                acceso = menuUsuario;
                 break;
 
             case "listarmarcas":
@@ -89,6 +90,7 @@ public class ControladorUsuario extends HttpServlet {
             case "listarseries":
                 listarSeries(response);
                 return;
+
             case "editarvehiculo":
                 try {
                     int idEditar = Integer.parseInt(request.getParameter("id"));
@@ -109,7 +111,7 @@ public class ControladorUsuario extends HttpServlet {
 
             case "actualizarvehiculo":
                 Vehiculo vAct = new Vehiculo();
-                vAct.setIdVehiculo(Integer.parseInt(request.getParameter("idVehiculo"))); // 👈 corregido
+                vAct.setIdVehiculo(Integer.parseInt(request.getParameter("idVehiculo")));
                 vAct.setMarca(request.getParameter("marca"));
                 vAct.setLinea(request.getParameter("linea"));
                 vAct.setModelo(request.getParameter("modelo"));
@@ -117,6 +119,7 @@ public class ControladorUsuario extends HttpServlet {
                 vAct.setPropietario(request.getParameter("propietario"));
 
                 if (vehiculoDAO.edit(vAct)) {
+                    RegistroBitacora.log(request, "Actualizó vehículo con ID " + vAct.getIdVehiculo(), "Vehículos");
                     request.setAttribute("mensaje", "Vehículo actualizado correctamente.");
                     request.setAttribute("listaVehiculos", vehiculoDAO.listar());
                     acceso = menuUsuario;
@@ -126,25 +129,44 @@ public class ControladorUsuario extends HttpServlet {
                 }
                 break;
 
-            case "menu":
-                default:
-                    try {
-                        List<Vehiculo> lista = vehiculoDAO.listar();
-                        if (lista != null) {
-                            request.setAttribute("listaVehiculos", lista);
-                            RegistroBitacora.log(request, "Ingreso al menú de usuario", "Usuario");
-                            acceso = menuUsuario;
-                        } else {
-                            request.setAttribute("error", "No se pudieron obtener los vehículos.");
-                            acceso = "index.jsp"; // 👈 Solo si falla la carga
-                        }
-                    } catch (Exception e) {
-                        request.setAttribute("error", "Error inesperado al cargar el menú: " + e.getMessage());
-                        acceso = "index.jsp"; // 👈 Global para errores en menú
+            case "eliminarvehiculo":
+                try {
+                    int idEliminar = Integer.parseInt(request.getParameter("id"));
+                    boolean eliminado = vehiculoDAO.eliminar(idEliminar);
+
+                    if (eliminado) {
+                        RegistroBitacora.log(request, "Eliminó un vehículo con ID " + idEliminar, "Vehículos");
+                        request.setAttribute("mensaje", "Vehículo eliminado correctamente.");
+                    } else {
+                        request.setAttribute("error", "No se pudo eliminar el vehículo con ID " + idEliminar);
                     }
-                    break;
 
+                    request.setAttribute("listaVehiculos", vehiculoDAO.listar());
+                    acceso = menuUsuario;
 
+                } catch (NumberFormatException e) {
+                    request.setAttribute("error", "El ID del vehículo no es válido para eliminar.");
+                    acceso = "index.jsp";
+                }
+                break;
+
+            case "menu":
+            default:
+                try {
+                    List<Vehiculo> lista = vehiculoDAO.listar();
+                    if (lista != null) {
+                        request.setAttribute("listaVehiculos", lista);
+                        RegistroBitacora.log(request, "Ingreso al menú de usuario", "Usuario");
+                        acceso = menuUsuario;
+                    } else {
+                        request.setAttribute("error", "No se pudieron obtener los vehículos.");
+                        acceso = "index.jsp";
+                    }
+                } catch (Exception e) {
+                    request.setAttribute("error", "Error inesperado al cargar el menú: " + e.getMessage());
+                    acceso = "index.jsp";
+                }
+                break;
         }
 
         RequestDispatcher vista = request.getRequestDispatcher(acceso);

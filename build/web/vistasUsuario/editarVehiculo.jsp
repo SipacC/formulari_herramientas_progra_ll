@@ -33,42 +33,41 @@
 
                         <!-- Marca -->
                         <div class="mb-3">
-                            <label for="marca" class="form-label">Marca</label>
-                            <select id="marca" name="marca" class="form-select" required>
-                                <option value="">Seleccione una marca</option>
+                            <label class="form-label">Marca</label>
+                            <select class="form-select" id="marca" name="marca">
+                                <option value="">-- Selecciona una marca --</option>
                             </select>
                         </div>
 
                         <!-- Línea -->
                         <div class="mb-3">
-                            <label for="linea" class="form-label">Línea</label>
-                            <select id="linea" name="linea" class="form-select" required>
-                                <option value="<%= vehiculo.getLinea() %>" selected><%= vehiculo.getLinea() %></option>
+                            <label class="form-label">Línea</label>
+                            <select class="form-select" id="linea" name="linea">
+                                <option value="">-- Selecciona una línea --</option>
                             </select>
                         </div>
 
                         <!-- Modelo -->
                         <div class="mb-3">
-                            <label for="modelo" class="form-label">Modelo</label>
-                            <select id="modelo" name="modelo" class="form-select" required>
-                                <option value="<%= vehiculo.getModelo() %>" selected><%= vehiculo.getModelo() %></option>
+                            <label class="form-label">Modelo</label>
+                            <select class="form-select" id="modelo" name="modelo">
+                                <option value="">-- Selecciona un modelo --</option>
                             </select>
                         </div>
 
                         <!-- Serie -->
                         <div class="mb-3">
-                            <label for="serie" class="form-label">Serie</label>
-                            <select id="serie" name="serie" class="form-select" required>
-                                <option value="<%= vehiculo.getSerie() %>" selected><%= vehiculo.getSerie() %></option>
+                            <label class="form-label">Serie</label>
+                            <select class="form-select" id="serie" name="serie">
+                                <option value="">-- Selecciona una serie --</option>
                             </select>
                         </div>
 
                         <!-- Propietario -->
                         <div class="mb-3">
-                            <label for="propietario" class="form-label">Propietario</label>
-                            <input type="text" id="propietario" name="propietario"
-                                   value="<%= vehiculo.getPropietario() %>"
-                                   class="form-control" required>
+                            <label class="form-label">Propietario</label>
+                            <input type="text" class="form-control" id="propietario" name="propietario"
+                                   value="<%= vehiculo.getPropietario() %>" required>
                         </div>
 
                         <div class="d-flex justify-content-between">
@@ -84,54 +83,69 @@
     </div>
 </div>
 
-<!-- Scripts Bootstrap y AJAX -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    $(document).ready(function() {
-        // Cargar marcas
-        $.getJSON("<%= request.getContextPath() %>/ControladorUsuario?accion=listarMarcas", function(data) {
-            $.each(data, function(i, item) {
-                $("#marca").append(
-                    $("<option>", { value: item.marca, text: item.marca })
-                        .prop("selected", item.marca === "<%= vehiculo.getMarca() %>")
-                );
-            });
-        });
-
-        // Cargar líneas al seleccionar marca
-        $("#marca").change(function() {
-            var codigoMarca = $(this).val();
-            $("#linea").empty().append('<option value="">Seleccione línea</option>');
-            $.getJSON("<%= request.getContextPath() %>/ControladorUsuario?accion=listarLineas&codigoMarca=" + codigoMarca, function(data) {
-                $.each(data, function(i, item) {
-                    $("#linea").append(
-                        $("<option>", { value: item.linea, text: item.linea })
-                            .prop("selected", item.linea === "<%= vehiculo.getLinea() %>")
-                    );
+    // Cargar marcas al inicio
+    window.addEventListener("DOMContentLoaded", () => {
+        fetch("<%= request.getContextPath() %>/ControladorUsuario?accion=listarMarcas")
+            .then(res => res.json())
+            .then(data => {
+                let selectMarca = document.getElementById("marca");
+                data.forEach(m => {
+                    let opt = document.createElement("option");
+                    opt.value = m.marca;
+                    opt.textContent = m.marca;
+                    opt.dataset.codigoMarca = m.codigoMarca;
+                    selectMarca.appendChild(opt);
                 });
             });
-        });
 
         // Cargar modelos
-        $.getJSON("<%= request.getContextPath() %>/ControladorUsuario?accion=listarModelos", function(data) {
-            $.each(data, function(i, item) {
-                $("#modelo").append(
-                    $("<option>", { value: item.modelo, text: item.modelo })
-                        .prop("selected", item.modelo === "<%= vehiculo.getModelo() %>")
-                );
+        fetch("<%= request.getContextPath() %>/ControladorUsuario?accion=listarModelos")
+            .then(res => res.json())
+            .then(data => {
+                let selectModelo = document.getElementById("modelo");
+                data.forEach(m => {
+                    let opt = document.createElement("option");
+                    opt.value = m.modelo;
+                    opt.textContent = m.modelo;
+                    selectModelo.appendChild(opt);
+                });
             });
-        });
 
         // Cargar series
-        $.getJSON("<%= request.getContextPath() %>/ControladorUsuario?accion=listarSeries", function(data) {
-            $.each(data, function(i, item) {
-                $("#serie").append(
-                    $("<option>", { value: item.serie, text: item.serie })
-                        .prop("selected", item.serie === "<%= vehiculo.getSerie() %>")
-                );
+        fetch("<%= request.getContextPath() %>/ControladorUsuario?accion=listarSeries")
+            .then(res => res.json())
+            .then(data => {
+                let selectSerie = document.getElementById("serie");
+                data.forEach(s => {
+                    let opt = document.createElement("option");
+                    opt.value = s.serie;
+                    opt.textContent = s.serie;
+                    selectSerie.appendChild(opt);
+                });
             });
-        });
+    });
+
+    // Cargar líneas al cambiar marca
+    document.getElementById("marca").addEventListener("change", function () {
+        let codigoMarca = this.options[this.selectedIndex].dataset.codigoMarca;
+        let selectLinea = document.getElementById("linea");
+        selectLinea.innerHTML = "<option value=''>-- Selecciona una línea --</option>";
+
+        if (codigoMarca) {
+            fetch("<%= request.getContextPath() %>/ControladorUsuario?accion=listarLineas&codigoMarca=" + codigoMarca)
+                .then(res => res.json())
+                .then(data => {
+                    data.forEach(l => {
+                        let opt = document.createElement("option");
+                        opt.value = l.linea;
+                        opt.textContent = l.linea;
+                        selectLinea.appendChild(opt);
+                    });
+                })
+                .catch(err => console.error("Error cargando líneas:", err));
+        }
     });
 </script>
 </body>

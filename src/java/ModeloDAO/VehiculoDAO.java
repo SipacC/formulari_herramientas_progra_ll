@@ -131,4 +131,21 @@ public class VehiculoDAO {
         return v;
     }
 
+
+    public boolean eliminar(int idVehiculo) {
+        String sql = "DELETE FROM vehiculos WHERE id_vehiculo = ?";
+
+        try (Connection con = ConexionDB.openConnection();
+            PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idVehiculo);
+            int rows = ps.executeUpdate();
+            return rows > 0; // true si eliminó al menos un registro
+
+        } catch (SQLException e) {
+            System.err.println("❌ Error al eliminar vehículo: " + e.getMessage());
+            return false;
+        }
+    }
+
 }
