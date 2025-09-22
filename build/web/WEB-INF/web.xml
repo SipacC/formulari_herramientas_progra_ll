@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+                             http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
+         version="3.1">
+
+    <!-- Configuración del Controlador de Login -->
+    <servlet>
+        <servlet-name>ControladorLogin</servlet-name>
+        <servlet-class>Controlador.ControladorLogin</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>ControladorLogin</servlet-name>
+        <url-pattern>/ControladorLogin</url-pattern>
+    </servlet-mapping>
+
+    <!-- Controlador Admin -->
+    <servlet>
+        <servlet-name>ControladorAdmin</servlet-name>
+        <servlet-class>Controlador.ControladorAdmin</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ControladorAdmin</servlet-name>
+        <url-pattern>/ControladorAdmin</url-pattern>
+    </servlet-mapping>
+
+    <!-- Controlador Usuario -->
+    <servlet>
+        <servlet-name>ControladorUsuario</servlet-name>
+        <servlet-class>Controlador.ControladorUsuario</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ControladorUsuario</servlet-name>
+        <url-pattern>/ControladorUsuario</url-pattern>
+    </servlet-mapping>
+
+    <!-- Página de inicio: redirige al login -->
+    <welcome-file-list>
+        <welcome-file>ControladorLogin</welcome-file>
+    </welcome-file-list>
+
+    <!-- Páginas de error personalizadas -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/errores/404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/errores/500.jsp</location>
+    </error-page>
+
+</web-app>
